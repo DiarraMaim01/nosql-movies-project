@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pymongo
+neo4j
+python-dotenv
+requests
