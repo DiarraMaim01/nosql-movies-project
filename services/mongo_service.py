@@ -6,10 +6,13 @@ from pymongo import ReturnDocument
 from database import connect_mongodb
 
 
+class DuplicateMovieError(Exception):
+    """Erreur lorsqu'un titre correspond à plusieurs films."""
+    pass
+
+
 def get_movies(skip: int = 0, limit: int = 20):
-    """
-    Récupère une liste de films depuis MongoDB.
-    """
+    """Récupère une liste de films depuis MongoDB."""
 
     mongo_client, mongo_db = connect_mongodb()
 
@@ -48,9 +51,7 @@ def get_movies(skip: int = 0, limit: int = 20):
 
 
 def search_movies(search: str, skip: int = 0, limit: int = 20):
-    """
-    Recherche des films par titre ou nom d'acteur.
-    """
+    """Recherche des films par titre ou nom d'acteur."""
 
     mongo_client, mongo_db = connect_mongodb()
 
@@ -109,9 +110,7 @@ def search_movies(search: str, skip: int = 0, limit: int = 20):
 
 
 def update_movie(title: str, updates: dict, year: int | None = None):
-    """
-    Modifie un film identifié par son titre et éventuellement son année.
-    """
+    """Modifie un film identifié par son titre et éventuellement son année."""
 
     mongo_client, mongo_db = connect_mongodb()
 
@@ -134,7 +133,7 @@ def update_movie(title: str, updates: dict, year: int | None = None):
             return None
 
         if matching_count > 1:
-            raise ValueError(
+            raise DuplicateMovieError(
                 "Plusieurs films portent ce titre. "
                 "Veuillez préciser l'année du film."
             )

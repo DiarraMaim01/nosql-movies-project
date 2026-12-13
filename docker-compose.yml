@@ -1,8 +1,12 @@
 
 services:
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+
     container_name: nosql-api
+
     restart: unless-stopped
 
     ports:

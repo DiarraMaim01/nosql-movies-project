@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field
 from services.mongo_service import (
     get_movies,
     search_movies,
-    update_movie
+    update_movie,
+    DuplicateMovieError
 )
 
 
@@ -15,35 +16,25 @@ router = APIRouter(
 )
 
 
-
 class MovieUpdate(BaseModel):
     runtime: int | None = Field(default=None, gt=0)
     genres: list[str] | None = None
     plot: str | None = None
 
 
-# =========================
 # LISTE DES FILMS
-# =========================
 
 @router.get("/")
 def list_movies(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100)
 ):
-    """
-    Liste les films enregistrés dans MongoDB.
-    """
+    """Liste les films enregistrés dans MongoDB."""
 
-    return get_movies(
-        skip=skip,
-        limit=limit
-    )
+    return get_movies(skip=skip, limit=limit)
 
 
-# =========================
 # RECHERCHE DE FILMS
-# =========================
 
 @router.get("/search")
 def search_movies_route(
@@ -54,9 +45,7 @@ def search_movies_route(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100)
 ):
-    """
-    Recherche un film par son titre ou un acteur.
-    """
+    """Recherche un film par son titre ou un acteur."""
 
     return search_movies(
         search=q,
@@ -65,9 +54,7 @@ def search_movies_route(
     )
 
 
-# =========================
 # MODIFICATION D'UN FILM
-# =========================
 
 @router.patch("/{title}")
 def update_movie_route(
@@ -79,9 +66,7 @@ def update_movie_route(
         description="Année du film à identifier"
     )
 ):
-    """
-    Modifie les informations d'un film.
-    """
+    """Modifie les informations d'un film."""
 
     updates = movie.model_dump(exclude_unset=True)
 
@@ -98,7 +83,7 @@ def update_movie_route(
             year=year
         )
 
-    except ValueError as error:
+    except DuplicateMovieError as error:
         raise HTTPException(
             status_code=409,
             detail=str(error)
